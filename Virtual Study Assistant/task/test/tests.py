@@ -1,7 +1,6 @@
-from gzip import WRITE
+from asyncio.base_subprocess import WriteSubprocessPipeProto
 
-from hstest import StageTest, dynamic_test, TestedProgram
-from hstest import WrongAnswer, TestPassed
+from hstest import StageTest, dynamic_test, WrongAnswer, TestPassed, TestedProgram
 
 class VirtualStudyAssistantTest(StageTest):
 
@@ -27,7 +26,7 @@ class VirtualStudyAssistantTest(StageTest):
 
         program.execute('')
 
-        raise TestPassed('Congrats!')
+        raise TestPassed
 
     @dynamic_test
     def test_multiple_subjects(self):
@@ -56,7 +55,7 @@ class VirtualStudyAssistantTest(StageTest):
 
         program.execute('')
 
-        raise TestPassed('Congrats!')
+        raise TestPassed()
 
     @dynamic_test
     def test_empty_input(self):
@@ -65,13 +64,13 @@ class VirtualStudyAssistantTest(StageTest):
         output = program.start()
 
         if "Enter subject name:" not in output:
-            raise WrongAnswer("Your input function should include 'Enter subject name for {subject}:' string")
+            raise WrongAnswer("Your input function should include 'Enter subject name:' string")
 
-        output = program.execute("")
+        output = program.execute('')
         if len(output):
             raise WrongAnswer("The program should output nothing for no input.")
 
-        raise TestPassed('Congrats!')
+        raise TestPassed()
 
     @dynamic_test
     def test_wrong_input_type(self):
@@ -80,11 +79,11 @@ class VirtualStudyAssistantTest(StageTest):
         output = program.start()
 
         if "Enter subject name:" not in output:
-            raise WrongAnswer("Your input function should include 'Enter subject name for {subject}:' string")
+            raise WrongAnswer("Your input function should include 'Enter subject name:' string")
 
         output = program.execute("Math")
-        if "Enter time allocated for Math:" not in output:
-            raise WrongAnswer("Your input function should include 'Enter time allocated:' string")
+        if "Enter time allocated for Math" not in output:
+            raise WrongAnswer("Your input function should include 'Enter time allocated for {subject}:' string")
 
         output = program.execute("qwerty")
         if "Enter time allocated for Math" not in output:
@@ -94,21 +93,30 @@ class VirtualStudyAssistantTest(StageTest):
         raise TestPassed()
 
     @dynamic_test
-    def test_negative_time(self):
+    def test_formatted_output(self):
         # Launch the program
         program = TestedProgram()
         output = program.start()
 
-        if "Enter subject name:" not in output:
-            raise WrongAnswer("Your input function should include 'Enter subject name:' string")
+        program.execute("Math")
+        program.execute("90")
+        program.execute("Science")
+        program.execute("120")
+        output = program.execute('')
 
-        output = program.execute("Math")
-        if "Enter time allocated for Math:" not in output:
-            raise WrongAnswer("Your input function should include 'Enter time allocated for {subject}:' string")
+        if "Your study plan:" not in output:
+            raise WrongAnswer("The program should include 'Your study plan:' in the output.")
 
-        output = program.execute("-10")
-        if "Enter time allocated for Math:" not in output:
-            raise WrongAnswer("Your input function should ask study time again if passed value is not a positive digit")
+        if "Math: 90 minutes" not in output:
+            raise WrongAnswer("The program should display the subject and its allocated time in the format '{subject}: {time} minutes'.")
 
-        program.execute("")
+        if "Science: 120 minutes" not in output:
+            raise WrongAnswer("The program should display the subject and its allocated time in the format '{subject}: {time} minutes'.")
+
+        if "Total study time: 210 minutes" not in output:
+            raise WrongAnswer("The program should calculate and display the total study time.")
+
+        if "Total time including breaks: 270 minutes" not in output:
+            raise WrongAnswer("The program should calculate and display the total time including breaks.")
+
         raise TestPassed()
