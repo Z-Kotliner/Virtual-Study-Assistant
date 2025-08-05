@@ -21,6 +21,18 @@ def read_schedule():
         subjects[subj] = int(duration)
 
 
+def track_progress():
+    if not subjects:
+        return
+    while True:
+        print("Enter time spent studying:")
+        actual_study = input()
+        if re.match(r'^\d+$', actual_study):
+            break
+    progress = int(actual_study) * 100 / sum(subjects.values())
+    print(f"You have completed {min(progress, 100):.2f}% of your planned study time.")
+
+
 def print_studyplan():
     if not subjects:
         return
@@ -40,3 +52,4 @@ def print_studyplan():
 if __name__ == '__main__':
     read_schedule()
     print_studyplan()
+    track_progress()

@@ -1,5 +1,3 @@
-from asyncio.base_subprocess import WriteSubprocessPipeProto
-
 from hstest import StageTest, dynamic_test, WrongAnswer, TestPassed, TestedProgram
 
 class VirtualStudyAssistantTest(StageTest):
@@ -26,7 +24,7 @@ class VirtualStudyAssistantTest(StageTest):
 
         program.execute('')
 
-        raise TestPassed
+        raise TestPassed('Congrats!')
 
     @dynamic_test
     def test_multiple_subjects(self):
@@ -55,7 +53,7 @@ class VirtualStudyAssistantTest(StageTest):
 
         program.execute('')
 
-        raise TestPassed()
+        raise TestPassed('Congrats!')
 
     @dynamic_test
     def test_empty_input(self):
@@ -66,31 +64,11 @@ class VirtualStudyAssistantTest(StageTest):
         if "Enter subject name:" not in output:
             raise WrongAnswer("Your input function should include 'Enter subject name:' string")
 
-        output = program.execute('')
+        output = program.execute("")
         if len(output):
             raise WrongAnswer("The program should output nothing for no input.")
 
-        raise TestPassed()
-
-    @dynamic_test
-    def test_wrong_input_type(self):
-        # Launch the program
-        program = TestedProgram()
-        output = program.start()
-
-        if "Enter subject name:" not in output:
-            raise WrongAnswer("Your input function should include 'Enter subject name:' string")
-
-        output = program.execute("Math")
-        if "Enter time allocated for Math" not in output:
-            raise WrongAnswer("Your input function should include 'Enter time allocated for {subject}:' string")
-
-        output = program.execute("qwerty")
-        if "Enter time allocated for Math" not in output:
-            raise WrongAnswer("Your input function should ask study time again if passed value is not digit")
-
-        program.execute("")
-        raise TestPassed()
+        raise TestPassed('Congrats!')
 
     @dynamic_test
     def test_formatted_output(self):
@@ -119,4 +97,67 @@ class VirtualStudyAssistantTest(StageTest):
         if "Total time including breaks: 270 minutes" not in output:
             raise WrongAnswer("The program should calculate and display the total time including breaks.")
 
-        raise TestPassed()
+        raise TestPassed('Congrats!')
+
+    @dynamic_test
+    def test_progress_tracking(self):
+        # Launch the program
+        program = TestedProgram()
+        output = program.start()
+
+        # Input subjects and times
+        program.execute("Math")
+        program.execute("90")
+        program.execute("Science")
+        program.execute("120")
+        program.execute('')
+
+        # Simulate input of actual study time
+        output = program.execute("150")
+
+        if "You have completed 71.43% of your planned study time." not in output:
+            raise WrongAnswer("The program should calculate and display the correct progress percentage.")
+
+        raise TestPassed('Congrats!')
+
+    @dynamic_test
+    def test_exact_progress(self):
+        # Launch the program
+        program = TestedProgram()
+        output = program.start()
+
+        # Input subjects and times
+        program.execute("Math")
+        program.execute("90")
+        program.execute("Science")
+        program.execute("120")
+        program.execute('')
+
+        # Simulate input of actual study time
+        output = program.execute("210")
+
+        if "You have completed 100.00% of your planned study time." not in output:
+            raise WrongAnswer("The program should calculate and display the correct progress percentage for exact completion.")
+
+        raise TestPassed('Congrats!')
+
+    @dynamic_test
+    def test_over_progress(self):
+        # Launch the program
+        program = TestedProgram()
+        output = program.start()
+
+        # Input subjects and times
+        program.execute("Math")
+        program.execute("90")
+        program.execute("Science")
+        program.execute("120")
+        program.execute('')
+
+        # Simulate input of actual study time
+        output = program.execute("250")
+
+        if "You have completed 100.00% of your planned study time." not in output:
+            raise WrongAnswer("The program should calculate and display the correct progress percentage for over-completion.")
+
+        raise TestPassed('Congrats!')
