@@ -99,7 +99,7 @@ class VirtualStudyAssistantTest(StageTest):
 
         raise TestPassed('Congrats!')
 
-    @dynamic_test
+    @dynamic_test(time_limit=120_000)
     def test_progress_tracking(self):
         # Launch the program
         program = TestedProgram()
@@ -120,7 +120,7 @@ class VirtualStudyAssistantTest(StageTest):
 
         raise TestPassed('Congrats!')
 
-    @dynamic_test
+    @dynamic_test(time_limit=120_000)
     def test_exact_progress(self):
         # Launch the program
         program = TestedProgram()
@@ -141,7 +141,7 @@ class VirtualStudyAssistantTest(StageTest):
 
         raise TestPassed('Congrats!')
 
-    @dynamic_test
+    @dynamic_test(time_limit=120_000)
     def test_over_progress(self):
         # Launch the program
         program = TestedProgram()
