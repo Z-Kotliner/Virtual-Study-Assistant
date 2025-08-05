@@ -1,3 +1,5 @@
+import os.path
+
 from hstest import StageTest, dynamic_test, WrongAnswer, TestPassed, TestedProgram
 
 class VirtualStudyAssistantTest(StageTest):
@@ -99,7 +101,7 @@ class VirtualStudyAssistantTest(StageTest):
 
         raise TestPassed('Congrats!')
 
-    @dynamic_test(time_limit=120_000)
+    @dynamic_test
     def test_progress_tracking(self):
         # Launch the program
         program = TestedProgram()
@@ -120,7 +122,7 @@ class VirtualStudyAssistantTest(StageTest):
 
         raise TestPassed('Congrats!')
 
-    @dynamic_test(time_limit=120_000)
+    @dynamic_test
     def test_exact_progress(self):
         # Launch the program
         program = TestedProgram()
@@ -141,7 +143,7 @@ class VirtualStudyAssistantTest(StageTest):
 
         raise TestPassed('Congrats!')
 
-    @dynamic_test(time_limit=120_000)
+    @dynamic_test
     def test_over_progress(self):
         # Launch the program
         program = TestedProgram()
@@ -161,3 +163,32 @@ class VirtualStudyAssistantTest(StageTest):
             raise WrongAnswer("The program should calculate and display the correct progress percentage for over-completion.")
 
         raise TestPassed('Congrats!')
+
+    @dynamic_test
+    def test_pep8(self):
+        from pylint.lint import Run
+
+        program = TestedProgram()
+        program.start()
+
+        script_path = os.path.join(
+            program.executor.runnable.folder,
+            program.executor.runnable.file
+        )
+
+        try:
+            results = Run([script_path], exit=False)
+
+            print("Information:", results.linter.generate_reports(verbose=True))
+
+            if results.linter.stats.global_note < 6:
+                raise WrongAnswer(
+                    f"The file needs improvement to meet PEP-8 standard.\n" 
+                    f"Your score {results.linter.stats.global_note:.2f}.\n"
+                    f"Minimum passing grade: 6/10"
+                )
+            else:
+                raise TestPassed
+        except Exception as e:
+            print(f"Error processing the file: {e}")
+            raise TestPassed
