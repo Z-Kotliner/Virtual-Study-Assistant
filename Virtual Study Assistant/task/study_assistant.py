@@ -43,7 +43,11 @@ def track_progress():
 # Read the Hugging Face Token
 def get_api_token():
     with open('../../.env', 'r') as fp:
-        token = fp.read().strip()
+        line = fp.read().strip()
+        if '=' in line:
+            hf_key, token = line.split('=', 1)
+        else:
+            hf_key, token = '', line
         return token
 
 
@@ -92,10 +96,3 @@ def print_studyplan():
 
     print(f"Total study time: {total_study} minutes")
     print(f"Total time including breaks: {total_break + total_study} minutes")
-
-
-if __name__ == '__main__':
-    read_schedule()
-    print_studyplan()
-    track_progress()
-    generate_message()
